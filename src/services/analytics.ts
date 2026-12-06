@@ -1,11 +1,15 @@
 /**
  * Privacy-conscious analytics integration.
- * Activates only when VITE_GA_MEASUREMENT_ID or VITE_PLAUSIBLE_DOMAIN is explicitly configured.
+ * Activates only when VITE_GA_MEASUREMENT_ID or VITE_PLAUSIBLE_DOMAIN is explicitly configured
+ * AND the visitor has granted 'all' cookie consent.
  */
 
+const CONSENT_STORAGE_KEY = 'marttech_cookie_consent_v1'
 const GA_ID = (import.meta.env.VITE_GA_MEASUREMENT_ID as string | undefined)?.trim() || ''
 const PLAUSIBLE_DOMAIN =
   (import.meta.env.VITE_PLAUSIBLE_DOMAIN as string | undefined)?.trim() || ''
+
+export type CookieConsentChoice = 'essential' | 'all'
 
 let initialized = false
 
@@ -17,8 +21,27 @@ declare global {
   }
 }
 
+export function getStoredConsent(): CookieConsentChoice | null {
+  try {
+    const val = window.localStorage.getItem(CONSENT_STORAGE_KEY)
+    if (val === 'essential' || val === 'all') return val
+    return null
+  } catch {
+    return null
+  }
+}
+
+export function setStoredConsent(choice: CookieConsentChoice): void {
+  try {
+    window.localStorage.setItem(CONSENT_STORAGE_KEY, choice)
+  } catch {
+    // Ignore storage errors in restricted browsing modes
+  }
+}
+
 export function initAnalytics(): void {
   if (initialized || typeof window === 'undefined') return
+  if (getStoredConsent() !== 'all') return
   initialized = true
 
   if (GA_ID) {
@@ -45,6 +68,7 @@ export function initAnalytics(): void {
 }
 
 export function trackPageView(path: string): void {
+  if (getStoredConsent() !== 'all') return
   if (GA_ID && typeof window.gtag === 'function') {
     window.gtag('event', 'page_view', { page_path: path })
   }
@@ -54,6 +78,7 @@ export function trackAnalyticsEvent(
   eventName: string,
   props?: Record<string, string>,
 ): void {
+  if (getStoredConsent() !== 'all') return
   if (GA_ID && typeof window.gtag === 'function') {
     window.gtag('event', eventName, props)
   }

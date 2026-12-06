@@ -1,74 +1,142 @@
-# Deployment Guide — MartTech Website
+# Deployment Guide — `marttech.site` (Namecheap Domain)
 
-This document describes how to build, configure, and deploy the **MartTech** Jewellery Billing Software showcase website and its companion Node.js API.
-
-> **Status:** The production build and local verification are complete. The website is not yet deployed to a remote server; follow the steps below when provisioning your production host and domain.
+This guide walks you through deploying the **MartTech** website (`dist/`) and its Node.js inquiry/email API (`server/index.mjs`) to a Linux VPS (Ubuntu/Debian) and connecting your **Namecheap** domain **`marttech.site`** with HTTPS.
 
 ---
 
-## 1. Production Build
+## Architecture Overview
 
-Run the type-checker and Vite production build:
+- **Frontend (`dist/`):** Static React + Vite SPA served by Nginx.
+- **Backend API (`server/index.mjs`):** Node.js v22/v24 server on `127.0.0.1:8787`, handling:
+  - `POST /api/contact` (SQLite persistence in `server/data/inquiries.db` + SMTP email to `marttechioo@gmail.com`)
+  - `GET /api/health`
+  - `GET / PATCH /api/inquiries` (protected by `ADMIN_API_KEY`)
+- **Reverse Proxy:** Nginx serves `dist/` for `marttech.site` and proxies `/api/*` to `127.0.0.1:8787`.
+
+---
+
+## Step 1: Point Namecheap DNS to Your Server
+
+1. Log in to **Namecheap** → **Domain List** → click **Manage** next to **`marttech.site`**.
+2. Open the **Advanced DNS** tab.
+3. Remove any default parking/redirect records and add:
+
+| Type | Host | Value | TTL |
+| :--- | :--- | :--- | :--- |
+| `A Record` | `@` | `<YOUR_SERVER_PUBLIC_IP>` | Automatic |
+| `A Record` | `www` | `<YOUR_SERVER_PUBLIC_IP>` | Automatic |
+
+*(DNS propagation typically takes 5–30 minutes.)*
+
+---
+
+## Step 2: Prepare the Server (Ubuntu / Debian)
+
+SSH into your VPS and install **Node.js 24**, **Nginx**, **Certbot**, and **PM2**:
 
 ```bash
+# 1. Update packages
+sudo apt update && sudo apt upgrade -y
+
+# 2. Install Node.js 24 LTS
+curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
+sudo apt install -y nodejs nginx certbot python3-certbot-nginx git
+
+# 3. Install PM2 globally to keep the API running 24/7
+sudo npm install -g pm2
+```
+
+---
+
+## Step 3: Clone & Build the Website
+
+```bash
+sudo mkdir -p /var/www/marttech
+sudo chown -R $USER:$USER /var/www/marttech
+cd /var/www/marttech
+
+git clone https://github.com/Shivam09xc/Marttech.io-Jwellery-Billing.git .
 npm ci
 npm run lint
 npm run build
 ```
 
-This generates static assets in `dist/`:
-- `dist/index.html`
-- `dist/assets/*` (code-split vendor and route chunks)
+This creates the production bundle in `/var/www/marttech/dist`.
 
 ---
 
-## 2. Environment Variables
+## Step 4: Configure Production `.env`
 
-Copy `.env.example` and configure only the variables relevant to your deployment:
+Create `/var/www/marttech/.env`:
 
-### Frontend (`VITE_*` — baked in at build time)
+```env
+# Frontend optional build-time settings (rebuild with `npm run build` if changed)
+VITE_API_BASE_URL=
+VITE_LICENSE_SERVER_URL=
+VITE_GA_MEASUREMENT_ID=
+VITE_PLAUSIBLE_DOMAIN=
 
-| Variable | Description | Example |
-| :--- | :--- | :--- |
-| `VITE_API_BASE_URL` | Base URL for website API if hosted on a separate origin. Leave empty when `/api` is reverse-proxied on the same domain. | `https://api.bsjewellers.example` |
-| `VITE_LICENSE_SERVER_URL` | Optional public base URL of the separate `license-server` (used only for public `/health` checks). **Never place secrets or admin tokens here.** | `https://license.marttech.example` |
-| `VITE_GA_MEASUREMENT_ID` | Optional Google Analytics 4 Measurement ID (`anonymize_ip: true` enabled). | `G-XXXXXXXXXX` |
-| `VITE_PLAUSIBLE_DOMAIN` | Optional Plausible Analytics domain for privacy-conscious tracking. | `bsjewellers.example` |
+# Backend API settings
+API_PORT=8787
+CORS_ORIGIN=https://marttech.site
 
-### Backend API (`server/index.mjs`)
+# Gmail SMTP for receiving inquiries at marttechioo@gmail.com
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=marttechioo@gmail.com
+SMTP_PASS=<YOUR_16_CHAR_GOOGLE_APP_PASSWORD>
+CONTACT_RECIPIENT_EMAIL=marttechioo@gmail.com
+SEND_CUSTOMER_ACK=true
 
-| Variable | Default | Description |
-| :--- | :--- | :--- |
-| `API_PORT` | `8787` | Port the Node.js API listens on |
-| `CORS_ORIGIN` | `http://localhost:5173` | Allowed frontend origin (set to your production `https://` domain) |
-| `CONTACT_WEBHOOK_URL` | `""` | Optional webhook URL to forward validated contact inquiries |
-| `SMTP_HOST` | `""` | SMTP server host (e.g. `smtp.gmail.com`) for receiving inquiry emails |
-| `SMTP_PORT` | `587` | SMTP port (`587` for STARTTLS, `465` for SSL) |
-| `SMTP_SECURE` | `false` | Set `true` when using port `465` |
-| `SMTP_USER` | `""` | SMTP username / sender email address |
-| `SMTP_PASS` | `""` | SMTP password or Gmail 16-character App Password |
-| `CONTACT_RECIPIENT_EMAIL` | `SMTP_USER` | Inbox email address where inquiries are delivered |
-| `SEND_CUSTOMER_ACK` | `true` | Send automatic confirmation email to customer when SMTP is configured |
-| `ADMIN_API_KEY` | `""` | Bearer token required for `GET /api/inquiries` and `PATCH /api/inquiries/:id` |
+# Optional webhook & Admin API Bearer token
+CONTACT_WEBHOOK_URL=
+ADMIN_API_KEY=<GENERATE_A_LONG_RANDOM_SECRET>
+```
+
+> **Security Note:** Never commit `.env` to Git. Keep `SMTP_PASS` and `ADMIN_API_KEY` only on the server.
 
 ---
 
-## 3. Domain & Reverse Proxy Configuration (Nginx Example)
+## Step 5: Start the Backend API with PM2
 
-Serve `dist/` as static files with SPA fallback (`try_files $uri /index.html;`) and proxy `/api/` to `server/index.mjs`:
+```bash
+cd /var/www/marttech
+pm2 start server/index.mjs --name marttech-api
+pm2 save
+pm2 startup
+```
+
+Verify the API is running locally on the server:
+
+```bash
+curl http://127.0.0.1:8787/api/health
+# Expected: {"ok":true,"service":"marttech-web-api","smtpConfigured":true}
+```
+
+---
+
+## Step 6: Configure Nginx for `marttech.site`
+
+Create `/etc/nginx/sites-available/marttech.site`:
 
 ```nginx
 server {
-    listen 443 ssl http2;
-    server_name bsjewellers.yourdomain.com;
+    listen 80;
+    server_name marttech.site www.marttech.site;
 
-    root /var/www/bs-jewellers-web/dist;
+    root /var/www/marttech/dist;
     index index.html;
 
-    # Static asset caching
+    # Cache static JS/CSS/images
     location /assets/ {
         expires 1y;
         add_header Cache-Control "public, immutable";
+    }
+
+    location /screenshots/ {
+        expires 30d;
+        add_header Cache-Control "public";
     }
 
     # Proxy API requests to Node.js backend
@@ -76,6 +144,7 @@ server {
         proxy_pass http://127.0.0.1:8787;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
     }
@@ -87,15 +156,45 @@ server {
 }
 ```
 
-### DNS Records
-1. Point an `A` (and/or `AAAA`) record for your domain (`@` or subdomain) to your server IP, or a `CNAME` to your static host.
-2. Issue a TLS certificate (e.g., Let's Encrypt / Certbot or Cloudflare Full Strict) so HTTPS is enforced.
-3. Set `CORS_ORIGIN=https://bsjewellers.yourdomain.com` on the Node API process (managed via `systemd` or `pm2`).
+Enable the site and reload Nginx:
+
+```bash
+sudo ln -s /etc/nginx/sites-available/marttech.site /etc/nginx/sites-enabled/
+sudo nginx -t
+sudo systemctl reload nginx
+```
 
 ---
 
-## 4. Publishing Real Software Releases
+## Step 7: Enable Free HTTPS (SSL) with Certbot
 
-To enable direct installer downloads on `/download`:
-1. Host signed Windows (`.exe` / `.msi`) and Linux (`.AppImage` / `.deb`) installers on your release CDN or object storage.
-2. Either update `downloadUrl` and `sha256` in `src/config/releases.ts` and rebuild, **or** place a `releases.json` manifest at `server/data/releases.json` for dynamic serving via `GET /api/releases`.
+Once Namecheap DNS has propagated to your VPS IP:
+
+```bash
+sudo certbot --nginx -d marttech.site -d www.marttech.site
+```
+
+Certbot automatically configures SSL certificates, HTTPS redirects, and auto-renewal.
+
+---
+
+## Step 8: Post-Deployment Verification
+
+1. Open `https://marttech.site` and verify the 3D Golden Diamond, scroll animation, and screenshots load cleanly.
+2. Check `https://marttech.site/api/health` → should return `{"ok":true,"service":"marttech-web-api","smtpConfigured":true}`.
+3. Submit a test inquiry on `https://marttech.site/contact` and confirm:
+   - You see the sending animation and confirmation Reference ID.
+   - The email arrives at `marttechioo@gmail.com`.
+4. Test `/privacy-policy`, `/terms`, and the **Cookie Settings** banner.
+
+---
+
+## Updating the Live Site Later
+
+```bash
+cd /var/www/marttech
+git pull origin main
+npm ci
+npm run build
+pm2 restart marttech-api
+```

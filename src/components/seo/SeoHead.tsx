@@ -48,6 +48,16 @@ const ROUTE_SEO: Record<string, RouteSeo> = {
     description:
       'Contact MartTech for commercial licensing inquiries, product walkthroughs, WhatsApp support, and installation assistance.',
   },
+  '/privacy-policy': {
+    title: 'Privacy Policy — MartTech',
+    description:
+      'Learn how MartTech handles contact inquiries, local-first desktop SQLite data, and cookie preferences.',
+  },
+  '/terms': {
+    title: 'Terms & Conditions — MartTech',
+    description:
+      'Terms and conditions governing MartTech website use, Jewellery Billing Software licensing, and custom software services.',
+  },
 }
 
 const DEFAULT_SEO: RouteSeo = {

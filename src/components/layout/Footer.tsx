@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { ArrowUpRight } from 'lucide-react'
 import { FOOTER_COLUMNS } from '@/config/navigation'
 import { BRAND } from '@/styles/tokens'
+import { OPEN_COOKIE_CONSENT_EVENT } from '@/components/legal/CookieConsent'
 import { BrandMark } from '@/components/ui/BrandMark'
 import { Container } from '@/components/ui/Section'
 
@@ -70,18 +71,39 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-16 flex flex-col items-start justify-between gap-4 border-t border-border-subtle pt-8 text-xs text-text-muted sm:flex-row sm:items-center">
+        <div className="mt-16 flex flex-col items-start justify-between gap-4 border-t border-border-subtle pt-8 text-xs text-text-muted md:flex-row md:items-center">
           <p>
             &copy; {CURRENT_YEAR} {BRAND.developer}. All rights reserved.{' '}
             <span className="text-text-secondary">{BRAND.name}</span> is a
             commercial desktop product.
           </p>
-          <a
-            href={`mailto:${BRAND.email}`}
-            className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-text-secondary transition-colors hover:text-gold-light"
-          >
-            {BRAND.email}
-          </a>
+          <div className="flex flex-wrap items-center gap-5">
+            <Link
+              to="/privacy-policy"
+              className="text-text-secondary transition-colors hover:text-gold-light"
+            >
+              Privacy Policy
+            </Link>
+            <Link
+              to="/terms"
+              className="text-text-secondary transition-colors hover:text-gold-light"
+            >
+              Terms &amp; Conditions
+            </Link>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event(OPEN_COOKIE_CONSENT_EVENT))}
+              className="cursor-pointer text-text-secondary transition-colors hover:text-gold-light"
+            >
+              Cookie Settings
+            </button>
+            <a
+              href={`mailto:${BRAND.email}`}
+              className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-text-secondary transition-colors hover:text-gold-light"
+            >
+              {BRAND.email}
+            </a>
+          </div>
         </div>
       </Container>
     </footer>

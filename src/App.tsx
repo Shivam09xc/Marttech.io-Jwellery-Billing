@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { MotionConfig } from 'framer-motion'
 import { initAnalytics } from '@/services/analytics'
+import { CookieConsent } from '@/components/legal/CookieConsent'
 import { SeoHead } from '@/components/seo/SeoHead'
 import { MainLayout } from '@/components/layout/MainLayout'
 import { HomePage } from '@/pages/HomePage'
@@ -29,6 +30,16 @@ const ContactPage = lazy(() =>
 const CustomSoftwarePage = lazy(() =>
   import('@/pages/CustomSoftwarePage').then((m) => ({
     default: m.CustomSoftwarePage,
+  })),
+)
+const PrivacyPolicyPage = lazy(() =>
+  import('@/pages/PrivacyPolicyPage').then((m) => ({
+    default: m.PrivacyPolicyPage,
+  })),
+)
+const TermsPage = lazy(() =>
+  import('@/pages/TermsPage').then((m) => ({
+    default: m.TermsPage,
   })),
 )
 const NotFoundPage = lazy(() =>
@@ -65,10 +76,13 @@ export function App() {
               <Route path="/custom-software" element={<CustomSoftwarePage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/contact" element={<ContactPage />} />
+              <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+              <Route path="/terms" element={<TermsPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>
         </MainLayout>
+        <CookieConsent />
       </BrowserRouter>
     </MotionConfig>
   )
