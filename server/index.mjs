@@ -16,7 +16,7 @@ try {
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const DATA_DIR = path.join(__dirname, 'data')
 
-const PORT = Number(process.env.API_PORT || 8787)
+const PORT = Number(process.env.PORT || process.env.API_PORT || 8787)
 const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:5173'
 const CONTACT_WEBHOOK_URL = process.env.CONTACT_WEBHOOK_URL || ''
 const ADMIN_API_KEY = (process.env.ADMIN_API_KEY || '').trim()

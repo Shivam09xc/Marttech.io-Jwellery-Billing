@@ -1,200 +1,88 @@
-# Deployment Guide — `marttech.site` (Namecheap Domain)
+# Deployment Guide — `marttech.site`
 
-This guide walks you through deploying the **MartTech** website (`dist/`) and its Node.js inquiry/email API (`server/index.mjs`) to a Linux VPS (Ubuntu/Debian) and connecting your **Namecheap** domain **`marttech.site`** with HTTPS.
-
----
-
-## Architecture Overview
-
-- **Frontend (`dist/`):** Static React + Vite SPA served by Nginx.
-- **Backend API (`server/index.mjs`):** Node.js v22/v24 server on `127.0.0.1:8787`, handling:
-  - `POST /api/contact` (SQLite persistence in `server/data/inquiries.db` + SMTP email to `marttechioo@gmail.com`)
-  - `GET /api/health`
-  - `GET / PATCH /api/inquiries` (protected by `ADMIN_API_KEY`)
-- **Reverse Proxy:** Nginx serves `dist/` for `marttech.site` and proxies `/api/*` to `127.0.0.1:8787`.
+You can deploy the **MartTech** website and inquiry email API either **$0/month on Free Cloud Hosting** (recommended to start) or on a **Linux VPS**.
 
 ---
 
-## Step 1: Point Namecheap DNS to Your Server
+## Option A: Free Deployment ($0 / Month) — Vercel + Render + Namecheap
 
-1. Log in to **Namecheap** → **Domain List** → click **Manage** next to **`marttech.site`**.
-2. Open the **Advanced DNS** tab.
-3. Remove any default parking/redirect records and add:
+### 1. Deploy the Backend Email API on Render (Free)
+1. Go to [render.com](https://render.com) and sign in with GitHub.
+2. Click **New +** → **Web Service** → select your repo **`Marttech.io-Jwellery-Billing`**.
+3. Configure the service:
+   - **Name:** `marttech-api`
+   - **Runtime:** `Node`
+   - **Build Command:** `npm ci`
+   - **Start Command:** `node server/index.mjs`
+   - **Instance Type:** `Free`
+4. Open the **Environment** tab and add these Environment Variables:
+   - `API_PORT` = `10000` *(Render sets `PORT`, or set `API_PORT=10000`)*
+   - `CORS_ORIGIN` = `https://marttech.site`
+   - `SMTP_HOST` = `smtp.gmail.com`
+   - `SMTP_PORT` = `587`
+   - `SMTP_SECURE` = `false`
+   - `SMTP_USER` = `marttechioo@gmail.com`
+   - `SMTP_PASS` = `<YOUR_16_CHAR_GOOGLE_APP_PASSWORD>`
+   - `CONTACT_RECIPIENT_EMAIL` = `marttechioo@gmail.com`
+   - `SEND_CUSTOMER_ACK` = `true`
+   - `ADMIN_API_KEY` = `<ANY_RANDOM_SECRET>`
+5. Click **Deploy Web Service** and copy your Render URL (example: `https://marttech-api.onrender.com`).
 
-| Type | Host | Value | TTL |
-| :--- | :--- | :--- | :--- |
-| `A Record` | `@` | `<YOUR_SERVER_PUBLIC_IP>` | Automatic |
-| `A Record` | `www` | `<YOUR_SERVER_PUBLIC_IP>` | Automatic |
-
-*(DNS propagation typically takes 5–30 minutes.)*
-
----
-
-## Step 2: Prepare the Server (Ubuntu / Debian)
-
-SSH into your VPS and install **Node.js 24**, **Nginx**, **Certbot**, and **PM2**:
-
-```bash
-# 1. Update packages
-sudo apt update && sudo apt upgrade -y
-
-# 2. Install Node.js 24 LTS
-curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
-sudo apt install -y nodejs nginx certbot python3-certbot-nginx git
-
-# 3. Install PM2 globally to keep the API running 24/7
-sudo npm install -g pm2
-```
+> **Note on Render Free Tier:** Free instances sleep after 15 minutes of inactivity (waking up in ~30 seconds on the next request), and local disk resets on redeploy—your inquiries are still delivered straight to `marttechioo@gmail.com` via SMTP.
 
 ---
 
-## Step 3: Clone & Build the Website
+### 2. Deploy the Frontend Website on Vercel (Free)
+*(Cloudflare Pages or Netlify also work with the included `public/_redirects` file.)*
 
-```bash
-sudo mkdir -p /var/www/marttech
-sudo chown -R $USER:$USER /var/www/marttech
-cd /var/www/marttech
-
-git clone https://github.com/Shivam09xc/Marttech.io-Jwellery-Billing.git .
-npm ci
-npm run lint
-npm run build
-```
-
-This creates the production bundle in `/var/www/marttech/dist`.
+1. Go to [vercel.com](https://vercel.com) and sign in with GitHub.
+2. Click **Add New...** → **Project** → import **`Marttech.io-Jwellery-Billing`**.
+3. Framework Preset should auto-detect **Vite** (`npm run build`, output directory `dist`).
+4. Under **Environment Variables**, add:
+   - `VITE_API_BASE_URL` = `https://marttech-api.onrender.com` *(your exact Render URL from Step 1, no trailing slash)*
+5. Click **Deploy**.
 
 ---
 
-## Step 4: Configure Production `.env`
-
-Create `/var/www/marttech/.env`:
-
-```env
-# Frontend optional build-time settings (rebuild with `npm run build` if changed)
-VITE_API_BASE_URL=
-VITE_LICENSE_SERVER_URL=
-VITE_GA_MEASUREMENT_ID=
-VITE_PLAUSIBLE_DOMAIN=
-
-# Backend API settings
-API_PORT=8787
-CORS_ORIGIN=https://marttech.site
-
-# Gmail SMTP for receiving inquiries at marttechioo@gmail.com
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_SECURE=false
-SMTP_USER=marttechioo@gmail.com
-SMTP_PASS=<YOUR_16_CHAR_GOOGLE_APP_PASSWORD>
-CONTACT_RECIPIENT_EMAIL=marttechioo@gmail.com
-SEND_CUSTOMER_ACK=true
-
-# Optional webhook & Admin API Bearer token
-CONTACT_WEBHOOK_URL=
-ADMIN_API_KEY=<GENERATE_A_LONG_RANDOM_SECRET>
-```
-
-> **Security Note:** Never commit `.env` to Git. Keep `SMTP_PASS` and `ADMIN_API_KEY` only on the server.
+### 3. Connect Your Namecheap Domain (`marttech.site`)
+1. In **Vercel** → your project → **Settings** → **Domains**:
+   - Add **`marttech.site`** and **`www.marttech.site`**.
+   - Vercel will show you the exact `A` and `CNAME` records to add (typically `A` `@` → `76.76.21.21` and `CNAME` `www` → `cname.vercel-dns.com`).
+2. Log in to **Namecheap** → **Domain List** → **Manage** (`marttech.site`) → **Advanced DNS**:
+   - Remove any default parking/redirect records.
+   - Add the `A` and `CNAME` records shown by Vercel.
+3. Wait 5–30 minutes for DNS + automatic free SSL certificate in Vercel.
 
 ---
 
-## Step 5: Start the Backend API with PM2
-
-```bash
-cd /var/www/marttech
-pm2 start server/index.mjs --name marttech-api
-pm2 save
-pm2 startup
-```
-
-Verify the API is running locally on the server:
-
-```bash
-curl http://127.0.0.1:8787/api/health
-# Expected: {"ok":true,"service":"marttech-web-api","smtpConfigured":true}
-```
+### 4. Verify Live Site
+- Visit `https://marttech.site` (check the 3D Golden Diamond, scroll animation, `/privacy-policy`, `/terms`, and Cookie banner).
+- Visit `https://marttech-api.onrender.com/api/health` → should show `{"ok":true,"service":"marttech-web-api","smtpConfigured":true}`.
+- Submit a test inquiry on `https://marttech.site/contact` and confirm it arrives in **`marttechioo@gmail.com`**.
 
 ---
 
-## Step 6: Configure Nginx for `marttech.site`
+## Option B: Self-Hosted VPS Deployment (Ubuntu + Nginx + PM2)
 
-Create `/etc/nginx/sites-available/marttech.site`:
+If you later move to a VPS:
 
-```nginx
-server {
-    listen 80;
-    server_name marttech.site www.marttech.site;
-
-    root /var/www/marttech/dist;
-    index index.html;
-
-    # Cache static JS/CSS/images
-    location /assets/ {
-        expires 1y;
-        add_header Cache-Control "public, immutable";
-    }
-
-    location /screenshots/ {
-        expires 30d;
-        add_header Cache-Control "public";
-    }
-
-    # Proxy API requests to Node.js backend
-    location /api/ {
-        proxy_pass http://127.0.0.1:8787;
-        proxy_http_version 1.1;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-
-    # SPA client-side routing fallback
-    location / {
-        try_files $uri $uri/ /index.html;
-    }
-}
-```
-
-Enable the site and reload Nginx:
-
-```bash
-sudo ln -s /etc/nginx/sites-available/marttech.site /etc/nginx/sites-enabled/
-sudo nginx -t
-sudo systemctl reload nginx
-```
-
----
-
-## Step 7: Enable Free HTTPS (SSL) with Certbot
-
-Once Namecheap DNS has propagated to your VPS IP:
-
-```bash
-sudo certbot --nginx -d marttech.site -d www.marttech.site
-```
-
-Certbot automatically configures SSL certificates, HTTPS redirects, and auto-renewal.
-
----
-
-## Step 8: Post-Deployment Verification
-
-1. Open `https://marttech.site` and verify the 3D Golden Diamond, scroll animation, and screenshots load cleanly.
-2. Check `https://marttech.site/api/health` → should return `{"ok":true,"service":"marttech-web-api","smtpConfigured":true}`.
-3. Submit a test inquiry on `https://marttech.site/contact` and confirm:
-   - You see the sending animation and confirmation Reference ID.
-   - The email arrives at `marttechioo@gmail.com`.
-4. Test `/privacy-policy`, `/terms`, and the **Cookie Settings** banner.
-
----
-
-## Updating the Live Site Later
-
-```bash
-cd /var/www/marttech
-git pull origin main
-npm ci
-npm run build
-pm2 restart marttech-api
-```
+1. Point Namecheap `A` records (`@` and `www`) to your VPS IP.
+2. Install Node.js 24, Nginx, Certbot, and PM2:
+   ```bash
+   sudo apt update && sudo apt install -y nginx certbot python3-certbot-nginx git
+   curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
+   sudo apt install -y nodejs
+   sudo npm install -g pm2
+   ```
+3. Clone, build, and start API:
+   ```bash
+   git clone https://github.com/Shivam09xc/Marttech.io-Jwellery-Billing.git /var/www/marttech
+   cd /var/www/marttech
+   npm ci && npm run build
+   # Create .env with CORS_ORIGIN=https://marttech.site and your SMTP settings
+   pm2 start server/index.mjs --name marttech-api && pm2 save
+   ```
+4. Configure Nginx (`root /var/www/marttech/dist`, `try_files $uri $uri/ /index.html;`, and `proxy_pass http://127.0.0.1:8787` for `/api/`) and run:
+   ```bash
+   sudo certbot --nginx -d marttech.site -d www.marttech.site
+   ```
