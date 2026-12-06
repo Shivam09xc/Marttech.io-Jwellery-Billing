@@ -1,7 +1,7 @@
 export const CONTACT_CONFIG = {
   businessName: 'MartTech',
   productName: 'Jewellery Billing Software',
-  email: 'support@marttech.software',
+  email: 'support@marttech.site',
   /**
    * International format digits only for wa.me link (e.g. '919876543210'),
    * or null if WhatsApp direct link is not yet configured.

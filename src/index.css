@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg-primary: #090909;
-  --color-bg-secondary: #111111;
-  --color-bg-card: #171717;
+  --color-bg-primary: #080808;
+  --color-bg-secondary: #101010;
+  --color-bg-card: #161616;
   --color-bg-elevated: #1E1E1E;
 
   --color-gold-primary: #D4AF37;
@@ -28,7 +28,6 @@
     background-color: var(--color-bg-primary);
     color: var(--color-text-primary);
     font-family: var(--font-sans);
-    scroll-behavior: smooth;
     color-scheme: dark;
     overflow-x: clip;
   }
@@ -76,6 +75,21 @@
 
 .font-mono-tech {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.text-gold-foil {
+  background: linear-gradient(
+    115deg,
+    #f3d98b 0%,
+    #d4af37 38%,
+    #fff0c2 52%,
+    #d4af37 68%,
+    #9a7d25 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .hairline-gold {
@@ -83,28 +97,40 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(212, 175, 55, 0.45) 50%,
+    rgba(212, 175, 55, 0.5) 50%,
     transparent 100%
   );
 }
 
-/* Luxury obsidian glassmorphism surfaces */
+/* Luxury obsidian glass surfaces (compositor-friendly without per-card backdrop blur lag) */
 .glass-panel {
-  background: rgba(20, 20, 20, 0.58);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  background: linear-gradient(
+    165deg,
+    rgba(24, 24, 26, 0.9) 0%,
+    rgba(14, 14, 16, 0.94) 100%
+  );
   border: 1px solid rgba(255, 255, 255, 0.09);
   box-shadow:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
-    0 20px 50px -24px rgba(0, 0, 0, 0.8);
+    0 24px 56px -24px rgba(0, 0, 0, 0.85);
 }
 
 .glass-panel-gold {
-  background: rgba(18, 17, 14, 0.65);
-  backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
-  border: 1px solid rgba(212, 175, 55, 0.28);
+  background: linear-gradient(
+    165deg,
+    rgba(22, 20, 14, 0.92) 0%,
+    rgba(13, 12, 9, 0.96) 100%
+  );
+  border: 1px solid rgba(212, 175, 55, 0.3);
   box-shadow:
-    inset 0 1px 0 0 rgba(243, 217, 139, 0.12),
-    0 24px 60px -24px rgba(0, 0, 0, 0.85);
+    inset 0 1px 0 0 rgba(243, 217, 139, 0.14),
+    0 28px 68px -24px rgba(0, 0, 0, 0.9);
+}
+
+/* Subtle architectural grid background */
+.bg-atelier-grid {
+  background-image:
+    linear-gradient(to right, rgba(212, 175, 55, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(212, 175, 55, 0.045) 1px, transparent 1px);
+  background-size: 72px 72px;
 }

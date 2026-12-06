@@ -1,7 +1,7 @@
 import { ArrowRight, Code2, Cpu, Database, Layers, ShieldCheck, Wrench } from 'lucide-react'
 import { BRAND } from '@/styles/tokens'
-import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
+import { PageHero } from '@/components/ui/PageHero'
 import { Container, Section, SectionHeader } from '@/components/ui/Section'
 
 const SOLUTION_AREAS = [
@@ -65,34 +65,30 @@ const ENGAGEMENT_STEPS = [
 export function CustomSoftwarePage() {
   return (
     <>
-      <Section className="pb-14 sm:pb-16">
-        <Container>
-          <div className="max-w-3xl">
-            <Badge>Custom Software &bull; {BRAND.developer}</Badge>
-            <h1 className="mt-6 font-display text-4xl font-semibold tracking-tight text-text-primary sm:text-5xl lg:text-6xl lg:leading-[1.06]">
-              Bespoke Management Software Engineered for Your Business.
-            </h1>
-            <p className="mt-6 text-base leading-relaxed text-text-secondary sm:text-lg">
-              In addition to {BRAND.name}, {BRAND.developer} builds custom
-              desktop and web management software for businesses that need
-              dedicated tools rather than off-the-shelf compromises.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button
-                to="/contact?topic=custom"
-                variant="primary"
-                size="lg"
-                rightIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
-              >
-                Discuss Your Project
-              </Button>
-              <Button to="/features" variant="secondary" size="lg">
-                View Jewellery Billing Features
-              </Button>
-            </div>
-          </div>
-        </Container>
-      </Section>
+      <PageHero
+        badge={`Custom Software • ${BRAND.developer}`}
+        title={
+          <>
+            Bespoke Management Software{' '}
+            <span className="text-gold-foil italic">Engineered for You.</span>
+          </>
+        }
+        description={`In addition to ${BRAND.name}, ${BRAND.developer} builds custom desktop and web management software for businesses that need dedicated tools rather than off-the-shelf compromises.`}
+      >
+        <div className="flex flex-wrap gap-3">
+          <Button
+            to="/contact?topic=custom"
+            variant="primary"
+            size="lg"
+            rightIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
+          >
+            Discuss Your Project
+          </Button>
+          <Button to="/features" variant="secondary" size="lg">
+            View Jewellery Billing Features
+          </Button>
+        </div>
+      </PageHero>
 
       <Section surface="secondary" bordered>
         <Container>

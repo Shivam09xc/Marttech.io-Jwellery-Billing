@@ -1,11 +1,10 @@
 import http from 'node:http'
 import crypto from 'node:crypto'
-import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { InquiryStore } from './db.mjs'
 import { SlidingWindowRateLimiter } from './rateLimit.mjs'
-import { validateContactPayload, validateDownloadEvent } from './validation.mjs'
+import { validateContactPayload } from './validation.mjs'
 import { isSmtpConfigured, sendInquiryEmail } from './mailer.mjs'
 
 try {
@@ -16,8 +15,6 @@ try {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const DATA_DIR = path.join(__dirname, 'data')
-const ANALYTICS_FILE = path.join(DATA_DIR, 'download-counts.json')
-const RELEASES_FILE = path.join(DATA_DIR, 'releases.json')
 
 const PORT = Number(process.env.API_PORT || 8787)
 const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:5173'
@@ -173,48 +170,6 @@ async function handleInquiryPatch(req, res, id) {
   return sendJson(res, 200, { ok: true, inquiry: result.inquiry })
 }
 
-async function handleReleasesGet(_req, res) {
-  try {
-    const raw = await fs.readFile(RELEASES_FILE, 'utf8')
-    return sendJson(res, 200, { ok: true, releases: JSON.parse(raw) })
-  } catch {
-    return sendJson(res, 200, {
-      ok: true,
-      releases: null,
-      message: 'Using frontend release configuration (server/data/releases.json not set).',
-    })
-  }
-}
-
-async function handleDownloadAnalytics(req, res) {
-  let body
-  try {
-    body = await readJsonBody(req, 4096)
-  } catch {
-    return sendJson(res, 400, { ok: false, error: 'Invalid request body.' })
-  }
-
-  const validation = validateDownloadEvent(body)
-  if (!validation.ok) {
-    return sendJson(res, 400, { ok: false, error: validation.error })
-  }
-
-  await fs.mkdir(DATA_DIR, { recursive: true })
-  let counts = {}
-  try {
-    const existing = await fs.readFile(ANALYTICS_FILE, 'utf8')
-    counts = JSON.parse(existing)
-  } catch {
-    counts = {}
-  }
-
-  const key = `${validation.data.platform}:${validation.data.version}`
-  counts[key] = (counts[key] || 0) + 1
-  await fs.writeFile(ANALYTICS_FILE, JSON.stringify(counts, null, 2), 'utf8')
-
-  return sendJson(res, 200, { ok: true })
-}
-
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`)
 
@@ -236,8 +191,6 @@ const server = http.createServer(async (req, res) => {
         '/api/health',
         '/api/contact',
         '/api/inquiries',
-        '/api/releases',
-        '/api/analytics/download',
       ],
     })
   }
@@ -262,14 +215,6 @@ const server = http.createServer(async (req, res) => {
     const id = url.pathname.slice('/api/inquiries/'.length).trim()
     if (!id) return sendJson(res, 400, { ok: false, error: 'Missing inquiry ID.' })
     return handleInquiryPatch(req, res, id)
-  }
-
-  if (req.method === 'GET' && url.pathname === '/api/releases') {
-    return handleReleasesGet(req, res)
-  }
-
-  if (req.method === 'POST' && url.pathname === '/api/analytics/download') {
-    return handleDownloadAnalytics(req, res)
   }
 
   return sendJson(res, 404, { ok: false, error: 'Not found' })

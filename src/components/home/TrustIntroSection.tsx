@@ -1,22 +1,27 @@
+import { useRef } from 'react'
 import { Cpu, HardDrive, Monitor } from 'lucide-react'
+import { useScrollReveal } from '@/lib/useScrollReveal'
 import { BRAND } from '@/styles/tokens'
 import { Container, Section } from '@/components/ui/Section'
 
 const ARCHITECTURE_PILLARS = [
   {
     icon: HardDrive,
+    tag: '01 / Local Core',
     title: 'Offline-First Desktop Core',
     detail:
       'Billing, inventory lookups, and customer ledgers run directly against a local SQLite database—keeping counter operations responsive even when internet connectivity drops.',
   },
   {
     icon: Cpu,
+    tag: '02 / Purpose-Built',
     title: 'Engineered by MartTech',
     detail:
       'Purpose-built for jewellery retail workflows rather than generic POS templates, combining metal rate precision, making-charge rules, and cryptographic license security.',
   },
   {
     icon: Monitor,
+    tag: '03 / Cross-Platform',
     title: 'Native Windows & Linux Support',
     detail:
       'Deploy consistently across Windows and Linux showroom workstations with unified data structures and encrypted cloud backup support.',
@@ -24,16 +29,23 @@ const ARCHITECTURE_PILLARS = [
 ] as const
 
 export function TrustIntroSection() {
+  const sectionRef = useRef<HTMLDivElement>(null)
+  useScrollReveal(sectionRef, { stagger: 0.1 })
+
   return (
     <Section surface="secondary" bordered>
       <Container>
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-5">
+        <div
+          ref={sectionRef}
+          className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16"
+        >
+          <div data-reveal className="lg:col-span-5">
             <span className="font-mono-tech text-xs uppercase tracking-[0.22em] text-gold-primary">
               About The Software
             </span>
-            <h2 className="mt-4 font-display text-3xl font-semibold tracking-tight text-text-primary sm:text-4xl lg:text-[42px] lg:leading-[1.12]">
-              Built for Showrooms That Cannot Afford Downtime.
+            <h2 className="mt-4 font-display text-3xl font-semibold tracking-tight text-text-primary sm:text-4xl lg:text-[44px] lg:leading-[1.08]">
+              Built for Showrooms That Cannot Afford{' '}
+              <span className="text-gold-foil italic">Downtime.</span>
             </h2>
             <p className="mt-5 text-base leading-relaxed text-text-secondary">
               {BRAND.name}, developed by{' '}
@@ -54,13 +66,17 @@ export function TrustIntroSection() {
               return (
                 <div
                   key={pillar.title}
-                  className="flex flex-col gap-3 py-6 sm:flex-row sm:items-start sm:gap-6"
+                  data-reveal
+                  className="group flex flex-col gap-4 py-6 transition-colors duration-200 hover:bg-white/[0.015] sm:flex-row sm:items-start sm:gap-6 sm:px-3"
                 >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-border-gold/50 bg-bg-card text-gold-light">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border border-border-gold/50 bg-bg-card text-gold-light transition-colors duration-200 group-hover:border-gold-primary group-hover:bg-gold-primary/10">
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </div>
                   <div>
-                    <h3 className="font-display text-2xl font-semibold text-text-primary">
+                    <span className="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-gold-primary/80">
+                      {pillar.tag}
+                    </span>
+                    <h3 className="mt-1 font-display text-2xl font-semibold text-text-primary">
                       {pillar.title}
                     </h3>
                     <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">

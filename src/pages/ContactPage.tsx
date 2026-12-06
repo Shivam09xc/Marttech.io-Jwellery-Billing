@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { AnimatePresence, motion } from 'framer-motion'
 import {
   AlertCircle,
   CheckCircle2,
@@ -10,10 +11,11 @@ import {
   Send,
 } from 'lucide-react'
 import { CONTACT_CONFIG } from '@/config/contact'
+import { MOTION } from '@/styles/tokens'
 import { submitContactInquiry } from '@/services/api'
 import { trackAnalyticsEvent } from '@/services/analytics'
-import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
+import { PageHero } from '@/components/ui/PageHero'
 import { Container, Section } from '@/components/ui/Section'
 
 const SUBJECT_OPTIONS = [
@@ -114,16 +116,19 @@ export function ContactPage() {
     setApiUnavailable(false)
 
     try {
-      const result = await submitContactInquiry({
-        name: form.name.trim(),
-        businessName: '',
-        email: form.email.trim(),
-        phone: form.phone.trim(),
-        topic: form.topic,
-        message: form.message.trim(),
-        website: form.website,
-        formLoadedAt: formLoadedAtRef.current,
-      })
+      const [result] = await Promise.all([
+        submitContactInquiry({
+          name: form.name.trim(),
+          businessName: '',
+          email: form.email.trim(),
+          phone: form.phone.trim(),
+          topic: form.topic,
+          message: form.message.trim(),
+          website: form.website,
+          formLoadedAt: formLoadedAtRef.current,
+        }),
+        new Promise((resolve) => window.setTimeout(resolve, 700)),
+      ])
 
       if (result.ok) {
         setSubmittedId(result.id ?? 'received')
@@ -163,26 +168,74 @@ export function ContactPage() {
 
   return (
     <>
-      <Section className="pb-14 sm:pb-16">
-        <Container>
-          <div className="max-w-3xl">
-            <Badge>Contact &amp; Support</Badge>
-            <h1 className="mt-6 font-display text-4xl font-semibold tracking-tight text-text-primary sm:text-5xl lg:text-6xl lg:leading-[1.06]">
-              Connect with {CONTACT_CONFIG.businessName}.
-            </h1>
-            <p className="mt-6 text-base leading-relaxed text-text-secondary sm:text-lg">
-              Reach out for product licensing, technical support, custom
-              software inquiries, or business partnerships.
-            </p>
-          </div>
-        </Container>
-      </Section>
+      <PageHero
+        badge="Contact & Support"
+        title={
+          <>
+            Connect with{' '}
+            <span className="text-gold-foil italic">
+              {CONTACT_CONFIG.businessName}.
+            </span>
+          </>
+        }
+        description="Reach out for product licensing, technical support, custom software inquiries, or business partnerships."
+      />
 
       <Section surface="secondary" bordered>
         <Container>
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
             {/* Contact Form */}
-            <div className="glass-panel rounded-sm p-6 sm:p-9 lg:col-span-7">
+            <div className="glass-panel relative overflow-hidden rounded-sm p-6 sm:p-9 lg:col-span-7">
+              <AnimatePresence>
+                {submitting && (
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.2, ease: MOTION.easeEditorial }}
+                    role="status"
+                    aria-live="polite"
+                    className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#0A0A0A]/88 p-8 text-center backdrop-blur-md"
+                  >
+                    <div className="relative flex h-20 w-20 items-center justify-center">
+                      <motion.span
+                        animate={{ scale: [1, 1.35, 1], opacity: [0.45, 0.08, 0.45] }}
+                        transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+                        className="absolute inset-0 rounded-full border border-gold-primary"
+                      />
+                      <motion.span
+                        animate={{ rotate: 360 }}
+                        transition={{ duration: 2.4, repeat: Infinity, ease: 'linear' }}
+                        className="absolute inset-1.5 rounded-full border border-transparent border-t-gold-light border-r-gold-primary/50"
+                      />
+                      <motion.div
+                        animate={{ y: [2, -3, 2], x: [-1, 2, -1] }}
+                        transition={{ duration: 1.1, repeat: Infinity, ease: 'easeInOut' }}
+                        className="flex h-12 w-12 items-center justify-center rounded-full border border-border-gold/60 bg-bg-secondary text-gold-light"
+                      >
+                        <Send className="h-5 w-5" aria-hidden="true" />
+                      </motion.div>
+                    </div>
+
+                    <p className="mt-6 font-display text-2xl font-semibold text-text-primary">
+                      Sending Your Inquiry
+                    </p>
+                    <p className="mt-1.5 text-sm text-text-secondary">
+                      Delivering your message securely to {CONTACT_CONFIG.businessName}...
+                    </p>
+
+                    <div className="mt-6 h-1 w-48 overflow-hidden rounded-full bg-white/10">
+                      <motion.div
+                        initial={{ x: '-100%' }}
+                        animate={{ x: '100%' }}
+                        transition={{ duration: 1.1, repeat: Infinity, ease: 'easeInOut' }}
+                        className="h-full w-1/2 rounded-full bg-gradient-to-r from-transparent via-gold-light to-transparent"
+                      />
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
               <div className="border-b border-border-subtle pb-5">
                 <h2 className="font-display text-3xl font-semibold text-text-primary">
                   Send an Inquiry

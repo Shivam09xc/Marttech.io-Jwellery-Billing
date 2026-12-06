@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion'
-import { Download, Menu, X } from 'lucide-react'
+import { CalendarCheck, Menu, X } from 'lucide-react'
 import { PRIMARY_NAV } from '@/config/navigation'
 import { MOTION } from '@/styles/tokens'
 import { BrandMark } from '@/components/ui/BrandMark'
@@ -84,7 +84,7 @@ export function Navbar() {
 
             <nav
               aria-label="Primary Navigation"
-              className="hidden items-center gap-7 lg:flex"
+              className="hidden items-center gap-4 lg:flex xl:gap-6"
             >
               {PRIMARY_NAV.map((item) => (
                 <NavLink
@@ -92,7 +92,7 @@ export function Navbar() {
                   to={item.to}
                   end={item.to === '/'}
                   className={({ isActive }) =>
-                    `relative py-2 text-sm tracking-[0.02em] transition-colors duration-200 ${
+                    `relative whitespace-nowrap py-2 text-[13px] tracking-[0.02em] transition-colors duration-200 xl:text-sm ${
                       isActive
                         ? 'font-medium text-gold-light'
                         : 'text-text-secondary hover:text-text-primary'
@@ -120,13 +120,13 @@ export function Navbar() {
 
             <div className="hidden items-center gap-3 lg:flex">
               <Button
-                to="/download"
+                to="/demo"
                 variant="secondary"
                 size="sm"
-                leftIcon={<Download className="h-3.5 w-3.5" aria-hidden="true" />}
+                leftIcon={<CalendarCheck className="h-3.5 w-3.5" aria-hidden="true" />}
               >
-                Download
-            </Button>
+                Book Demo
+              </Button>
             </div>
 
             <button
@@ -192,13 +192,13 @@ export function Navbar() {
 
               <div className="flex flex-col gap-4 border-t border-border-subtle pt-6">
                 <Button
-                  to="/download"
+                  to="/demo"
                   variant="primary"
                   size="lg"
-                  leftIcon={<Download className="h-4 w-4" aria-hidden="true" />}
+                  leftIcon={<CalendarCheck className="h-4 w-4" aria-hidden="true" />}
                   className="w-full"
                 >
-                  Download for Windows &amp; Linux
+                  Request Demo
                 </Button>
                 <p className="text-center font-mono-tech text-[11px] uppercase tracking-[0.18em] text-text-muted">
                   Crafted by MartTech

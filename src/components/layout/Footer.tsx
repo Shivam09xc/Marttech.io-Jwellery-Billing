@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { ArrowUpRight } from 'lucide-react'
 import { FOOTER_COLUMNS } from '@/config/navigation'
 import { BRAND } from '@/styles/tokens'
 import { BrandMark } from '@/components/ui/BrandMark'
@@ -7,10 +8,20 @@ import { Container } from '@/components/ui/Section'
 const CURRENT_YEAR = new Date().getFullYear()
 
 export function Footer() {
-
   return (
-    <footer className="border-t border-border-subtle bg-bg-secondary">
-      <Container className="py-16 sm:py-20">
+    <footer className="relative overflow-hidden border-t border-border-subtle bg-bg-secondary/68 backdrop-blur-sm">
+      <div className="hairline-gold" aria-hidden="true" />
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-28 left-1/2 h-56 w-[640px] -translate-x-1/2 rounded-full opacity-15 blur-[120px]"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(212,175,55,0.45) 0%, transparent 70%)',
+        }}
+      />
+
+      <Container className="relative z-10 py-16 sm:py-20">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-8">
           <div className="flex flex-col gap-5 lg:col-span-5">
             <BrandMark showDeveloper />
@@ -19,14 +30,16 @@ export function Footer() {
               jewellery showrooms requiring accurate billing, inventory
               control, and dependable offline-first desktop performance.
             </p>
-            <div className="flex flex-wrap items-center gap-3 pt-1 font-mono-tech text-[11px] uppercase tracking-[0.16em] text-text-muted">
+            <div className="flex flex-wrap items-center gap-2.5 pt-1 font-mono-tech text-[11px] uppercase tracking-[0.16em] text-text-muted">
               <span className="rounded-sm border border-border-subtle bg-bg-card px-2.5 py-1 text-text-secondary">
                 Windows
               </span>
               <span className="rounded-sm border border-border-subtle bg-bg-card px-2.5 py-1 text-text-secondary">
                 Linux
               </span>
-              <span className="text-gold-primary">{BRAND.version}</span>
+              <span className="rounded-sm border border-border-gold/40 bg-gold-primary/10 px-2.5 py-1 text-gold-light">
+                {BRAND.version}
+              </span>
             </div>
           </div>
 
@@ -41,9 +54,13 @@ export function Footer() {
                     <li key={link.to}>
                       <Link
                         to={link.to}
-                        className="text-sm text-text-secondary transition-colors duration-200 hover:text-gold-light"
+                        className="group inline-flex items-center gap-1 text-sm text-text-secondary transition-colors duration-200 hover:text-gold-light"
                       >
-                        {link.label}
+                        <span>{link.label}</span>
+                        <ArrowUpRight
+                          className="h-3 w-3 opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100"
+                          aria-hidden="true"
+                        />
                       </Link>
                     </li>
                   ))}
@@ -59,9 +76,12 @@ export function Footer() {
             <span className="text-text-secondary">{BRAND.name}</span> is a
             commercial desktop product.
           </p>
-          <p className="font-mono-tech text-[11px] uppercase tracking-[0.16em]">
+          <a
+            href={`mailto:${BRAND.email}`}
+            className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-text-secondary transition-colors hover:text-gold-light"
+          >
             {BRAND.email}
-          </p>
+          </a>
         </div>
       </Container>
     </footer>

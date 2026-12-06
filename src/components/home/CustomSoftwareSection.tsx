@@ -1,4 +1,6 @@
+import { useRef } from 'react'
 import { ArrowRight, Code2, Cpu, Layers, ShieldCheck } from 'lucide-react'
+import { useScrollReveal } from '@/lib/useScrollReveal'
 import { BRAND } from '@/styles/tokens'
 import { Button } from '@/components/ui/Button'
 import { Container, Section } from '@/components/ui/Section'
@@ -36,11 +38,17 @@ const CUSTOM_CAPABILITIES = [
 ] as const
 
 export function CustomSoftwareSection() {
+  const customRef = useRef<HTMLDivElement>(null)
+  useScrollReveal(customRef, { stagger: 0.08 })
+
   return (
     <Section id="custom-software" bordered>
       <Container>
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-5">
+        <div
+          ref={customRef}
+          className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16"
+        >
+          <div data-reveal className="lg:col-span-5">
             <span className="font-mono-tech text-xs uppercase tracking-[0.22em] text-gold-primary">
               Bespoke Engineering &bull; {BRAND.developer}
             </span>
@@ -76,7 +84,8 @@ export function CustomSoftwareSection() {
             {CUSTOM_CAPABILITIES.map((item) => {
               const Icon = item.icon
               return (
-                <Tilt3DCard key={item.title} intensity={4}>
+                <div key={item.title} data-reveal className="h-full">
+                  <Tilt3DCard intensity={4} className="h-full">
                   <div className="glass-panel flex h-full flex-col justify-between rounded-sm p-6 sm:p-7">
                     <div>
                       <div className="flex items-center justify-between">
@@ -96,7 +105,8 @@ export function CustomSoftwareSection() {
                       </p>
                     </div>
                   </div>
-                </Tilt3DCard>
+                  </Tilt3DCard>
+                </div>
               )
             })}
           </div>

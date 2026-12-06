@@ -21,12 +21,12 @@ const ROUTE_SEO: Record<string, RouteSeo> = {
   '/pricing': {
     title: 'Licensing & Pricing — Jewellery Billing Software | MartTech',
     description:
-      'Configurable commercial desktop licensing options for single-counter jewellery boutiques and multi-branch showrooms.',
+      'Commercial desktop licensing starting at ₹3,999 for Single Counter and ₹6,999 for Showroom Standard on Windows and Linux.',
   },
-  '/download': {
-    title: 'Download for Windows & Linux — Jewellery Billing Software | MartTech',
+  '/demo': {
+    title: 'Demo — Jewellery Billing Software | MartTech',
     description:
-      'Download MartTech Jewellery Billing Software desktop installers for Windows and Linux, review system requirements, installation steps, and release notes.',
+      'Request a full-feature trial license of MartTech Jewellery Billing Software for your Windows or Linux showroom workstation.',
   },
   '/license': {
     title: 'License System Architecture — Jewellery Billing Software | MartTech',

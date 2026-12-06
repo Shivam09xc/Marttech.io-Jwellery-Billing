@@ -1,5 +1,6 @@
-import { Suspense, lazy } from 'react'
+import { Suspense, lazy, useRef } from 'react'
 import { Clock, Database, Fingerprint, Lock, ShieldCheck } from 'lucide-react'
+import { useScrollReveal } from '@/lib/useScrollReveal'
 import { Container, Section } from '@/components/ui/Section'
 import { Tilt3DCard } from '@/components/ui/Tilt3DCard'
 
@@ -48,11 +49,17 @@ const SECURITY_SPECS = [
 ] as const
 
 export function SecuritySection() {
+  const securityRef = useRef<HTMLDivElement>(null)
+  useScrollReveal(securityRef, { stagger: 0.08 })
+
   return (
     <Section id="security" surface="secondary" bordered>
       <Container>
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-5">
+        <div
+          ref={securityRef}
+          className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16"
+        >
+          <div data-reveal className="lg:col-span-5">
             <span className="font-mono-tech text-xs uppercase tracking-[0.22em] text-gold-primary">
               Security &amp; Data Integrity
             </span>
@@ -118,7 +125,8 @@ export function SecuritySection() {
             {SECURITY_SPECS.map((item) => {
               const Icon = item.icon
               return (
-                <Tilt3DCard key={item.title} intensity={3.5}>
+                <div key={item.title} data-reveal>
+                  <Tilt3DCard intensity={3.5}>
                   <div className="glass-panel flex flex-col gap-4 rounded-sm p-6 sm:flex-row sm:items-start">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-border-gold/40 bg-bg-secondary text-gold-light">
                       <Icon className="h-4 w-4" aria-hidden="true" />
@@ -137,7 +145,8 @@ export function SecuritySection() {
                       </p>
                     </div>
                   </div>
-                </Tilt3DCard>
+                  </Tilt3DCard>
+                </div>
               )
             })}
           </div>

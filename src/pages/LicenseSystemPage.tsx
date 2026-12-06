@@ -10,6 +10,7 @@ import { AppMockupPreview } from '@/components/ui/AppMockupPreview'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Container, Section, SectionHeader } from '@/components/ui/Section'
+import { Tilt3DCard } from '@/components/ui/Tilt3DCard'
 
 const LICENSE_TOPICS = [
   {
@@ -59,13 +60,18 @@ const LICENSE_TOPICS = [
 export function LicenseSystemPage() {
   return (
     <>
-      <Section className="pb-14 sm:pb-16">
-        <Container>
+      <Section className="relative overflow-hidden pb-14 sm:pb-16">
+        <div
+          aria-hidden="true"
+          className="bg-atelier-grid pointer-events-none absolute inset-0 opacity-65"
+        />
+        <Container className="relative z-10">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
             <div className="lg:col-span-6">
               <Badge>Licensing Architecture</Badge>
               <h1 className="mt-6 font-display text-4xl font-semibold tracking-tight text-text-primary sm:text-5xl lg:text-6xl lg:leading-[1.06]">
-                Secure Licensing Built for Offline Reliability.
+                Secure Licensing Built for{' '}
+                <span className="text-gold-foil italic">Offline Reliability.</span>
               </h1>
               <p className="mt-6 text-base leading-relaxed text-text-secondary sm:text-lg">
                 Understand how Jewellery Billing Software balances strong Ed25519 license
@@ -83,11 +89,13 @@ export function LicenseSystemPage() {
             </div>
 
             <div className="lg:col-span-6">
-              <div className="rounded-sm border border-border-gold/40 bg-bg-card p-2.5 sm:p-3">
-                <div className="aspect-[16/10] w-full">
-                  <AppMockupPreview screenId="license-checker" />
+              <Tilt3DCard intensity={3.5}>
+                <div className="glass-panel-gold rounded-sm p-2.5 sm:p-3">
+                  <div className="aspect-[16/10] w-full">
+                    <AppMockupPreview screenId="license-checker" />
+                  </div>
                 </div>
-              </div>
+              </Tilt3DCard>
             </div>
           </div>
         </Container>

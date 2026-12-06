@@ -15,16 +15,16 @@ export interface PricingTier {
 }
 
 export const PRICING_CONFIG = {
-  isPlaceholderPricing: true,
+  isPlaceholderPricing: false,
   notice:
-    'Pricing values below are configurable placeholders. Final commercial licensing rates are provided by MartTech upon inquiry.',
+    'Published licensing rates for Single Counter (₹3,999) and Showroom Standard (₹6,999). Multi-Branch deployments are quoted per showroom footprint.',
   tiers: [
     {
       id: 'single-counter',
       name: 'Single Counter',
       tagline: 'For independent jewellery boutiques operating one billing desk.',
-      pricePlaceholder: '₹ —',
-      billingCyclePlaceholder: 'Configurable License Term',
+      pricePlaceholder: '₹3,999',
+      billingCyclePlaceholder: 'Standard Commercial License',
       deviceScope: 'Single Workstation (Windows or Linux)',
       features: [
         'Smart Jewellery Billing & GST Invoicing',
@@ -39,8 +39,8 @@ export const PRICING_CONFIG = {
       id: 'showroom-pro',
       name: 'Showroom Standard',
       tagline: 'For growing showrooms requiring multi-counter coordination and encrypted backups.',
-      pricePlaceholder: '₹ —',
-      billingCyclePlaceholder: 'Configurable License Term',
+      pricePlaceholder: '₹6,999',
+      billingCyclePlaceholder: 'Standard Commercial License',
       deviceScope: 'Configurable Device Limit',
       highlighted: true,
       features: [

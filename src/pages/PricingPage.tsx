@@ -1,43 +1,46 @@
-import { Check, Info } from 'lucide-react'
+import { useRef } from 'react'
+import { Check, Clock, Info } from 'lucide-react'
+import { useScrollReveal } from '@/lib/useScrollReveal'
 import { PRICING_CONFIG } from '@/config/pricing'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
+import { PageHero } from '@/components/ui/PageHero'
 import { Container, Section, SectionHeader } from '@/components/ui/Section'
 import { Tilt3DCard } from '@/components/ui/Tilt3DCard'
 
 export function PricingPage() {
+  const tiersRef = useRef<HTMLDivElement>(null)
+  useScrollReveal(tiersRef, { stagger: 0.1 })
+
   return (
     <>
-      <Section className="pb-14 sm:pb-16">
-        <Container>
-          <div className="max-w-3xl">
-            <Badge>Commercial Licensing</Badge>
-            <h1 className="mt-6 font-display text-4xl font-semibold tracking-tight text-text-primary sm:text-5xl lg:text-6xl lg:leading-[1.06]">
-              Straightforward Licensing for Every Showroom.
-            </h1>
-            <p className="mt-6 text-base leading-relaxed text-text-secondary sm:text-lg">
-              Choose a deployment structure aligned with your counter count and
-              workstation requirements on Windows or Linux.
-            </p>
+      <PageHero
+        badge="Commercial Licensing"
+        title={
+          <>
+            Straightforward Licensing for{' '}
+            <span className="text-gold-foil italic">Every Showroom.</span>
+          </>
+        }
+        description="Choose a deployment structure aligned with your counter count and workstation requirements on Windows or Linux."
+      >
+        {PRICING_CONFIG.isPlaceholderPricing && (
+          <div className="flex items-start gap-3 rounded-sm border border-border-gold/40 bg-bg-secondary/90 px-5 py-4 text-sm text-text-secondary backdrop-blur-sm">
+            <Info
+              className="mt-0.5 h-4 w-4 shrink-0 text-gold-primary"
+              aria-hidden="true"
+            />
+            <p>{PRICING_CONFIG.notice}</p>
           </div>
-
-          {PRICING_CONFIG.isPlaceholderPricing && (
-            <div className="mt-10 flex items-start gap-3 rounded-sm border border-border-gold/40 bg-bg-secondary px-5 py-4 text-sm text-text-secondary">
-              <Info
-                className="mt-0.5 h-4 w-4 shrink-0 text-gold-primary"
-                aria-hidden="true"
-              />
-              <p>{PRICING_CONFIG.notice}</p>
-            </div>
-          )}
-        </Container>
-      </Section>
+        )}
+      </PageHero>
 
       <Section surface="secondary" bordered>
         <Container>
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div ref={tiersRef} className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             {PRICING_CONFIG.tiers.map((tier) => (
-              <Tilt3DCard key={tier.id} intensity={4}>
+              <div key={tier.id} data-reveal className="h-full">
+                <Tilt3DCard intensity={4} className="h-full">
                 <div
                   className={`flex h-full flex-col justify-between rounded-sm p-7 sm:p-8 ${
                     tier.highlighted
@@ -95,7 +98,8 @@ export function PricingPage() {
                   </Button>
                 </div>
               </div>
-              </Tilt3DCard>
+                </Tilt3DCard>
+              </div>
             ))}
           </div>
         </Container>
@@ -132,10 +136,28 @@ export function PricingPage() {
             </div>
           </div>
 
-          <div className="mt-8">
-            <Button to="/license" variant="ghost" size="sm">
-              Read License System Details &rarr;
-            </Button>
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-6 rounded-sm border border-border-gold/40 bg-bg-secondary p-6 sm:p-8">
+            <div className="flex items-start gap-3.5">
+              <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-border-gold/50 bg-gold-primary/10 text-gold-light">
+                <Clock className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div>
+                <h3 className="font-display text-2xl font-semibold text-text-primary">
+                  Try Everything Free with a 1-Day Demo
+                </h3>
+                <p className="mt-1 text-sm text-text-secondary">
+                  Test the full desktop software on your Windows or Linux workstation for 24 hours before purchasing a license.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Button to="/demo" variant="primary" size="md">
+                Start 1-Day Demo
+              </Button>
+              <Button to="/license" variant="ghost" size="md">
+                License System Details &rarr;
+              </Button>
+            </div>
           </div>
         </Container>
       </Section>

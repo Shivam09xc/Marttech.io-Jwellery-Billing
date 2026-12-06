@@ -38,9 +38,9 @@ export type ButtonProps =
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-gold-primary text-[#090909] font-semibold hover:bg-gold-light active:bg-gold-primary border border-gold-primary shadow-[0_0_0_1px_rgba(212,175,55,0.2)]',
+    'bg-gradient-to-r from-[#D4AF37] via-[#E5C45A] to-[#D4AF37] text-[#080808] font-semibold hover:brightness-110 active:brightness-95 border border-gold-light/60 shadow-[0_12px_32px_-12px_rgba(212,175,55,0.55)]',
   secondary:
-    'bg-transparent text-gold-light border border-border-gold hover:border-gold-primary hover:bg-gold-primary/[0.08] font-medium',
+    'bg-white/[0.02] text-gold-light border border-border-gold hover:border-gold-primary hover:bg-gold-primary/[0.09] font-medium backdrop-blur-sm',
   ghost:
     'bg-transparent text-text-secondary hover:text-text-primary border border-transparent hover:border-border-subtle font-medium',
 }
@@ -62,7 +62,7 @@ export function Button(props: ButtonProps) {
   } = props
 
   const classes = [
-    'inline-flex items-center justify-center gap-2.5 rounded-sm transition-all duration-200 cursor-pointer select-none whitespace-nowrap',
+    'group relative inline-flex items-center justify-center gap-2.5 overflow-hidden rounded-sm transition-all duration-200 cursor-pointer select-none whitespace-nowrap hover:-translate-y-0.5 active:translate-y-0',
     'disabled:opacity-50 disabled:pointer-events-none',
     VARIANT_CLASSES[variant],
     SIZE_CLASSES[size],
@@ -73,7 +73,11 @@ export function Button(props: ButtonProps) {
     <>
       {leftIcon && <span className="inline-flex shrink-0">{leftIcon}</span>}
       <span>{children}</span>
-      {rightIcon && <span className="inline-flex shrink-0">{rightIcon}</span>}
+      {rightIcon && (
+        <span className="inline-flex shrink-0 transition-transform duration-200 group-hover:translate-x-0.5">
+          {rightIcon}
+        </span>
+      )}
     </>
   )
 

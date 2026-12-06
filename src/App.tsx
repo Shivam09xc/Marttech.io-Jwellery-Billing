@@ -12,8 +12,8 @@ const FeaturesPage = lazy(() =>
 const PricingPage = lazy(() =>
   import('@/pages/PricingPage').then((m) => ({ default: m.PricingPage })),
 )
-const DownloadPage = lazy(() =>
-  import('@/pages/DownloadPage').then((m) => ({ default: m.DownloadPage })),
+const DemoPage = lazy(() =>
+  import('@/pages/DemoPage').then((m) => ({ default: m.DemoPage })),
 )
 const LicenseSystemPage = lazy(() =>
   import('@/pages/LicenseSystemPage').then((m) => ({
@@ -60,7 +60,7 @@ export function App() {
               <Route path="/" element={<HomePage />} />
               <Route path="/features" element={<FeaturesPage />} />
               <Route path="/pricing" element={<PricingPage />} />
-              <Route path="/download" element={<DownloadPage />} />
+              <Route path="/demo" element={<DemoPage />} />
               <Route path="/license" element={<LicenseSystemPage />} />
               <Route path="/custom-software" element={<CustomSoftwarePage />} />
               <Route path="/about" element={<AboutPage />} />

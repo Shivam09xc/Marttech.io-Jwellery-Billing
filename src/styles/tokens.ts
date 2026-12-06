@@ -4,7 +4,7 @@ export const BRAND = {
   product: 'Jewellery Billing & Shop Management Software',
   platforms: ['Windows', 'Linux'] as const,
   version: 'v2.4.0',
-  email: 'support@marttech.software',
+  email: 'support@marttech.site',
   phone: '+91 98765 43210',
   location: 'India',
 } as const

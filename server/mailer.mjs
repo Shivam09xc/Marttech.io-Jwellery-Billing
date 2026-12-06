@@ -17,7 +17,7 @@ function getSmtpConfig() {
   const secure = process.env.SMTP_SECURE === 'true' || port === 465
   const user = (process.env.SMTP_USER || '').trim()
   const pass = (process.env.SMTP_PASS || '').trim()
-  const to = (process.env.CONTACT_RECIPIENT_EMAIL || user).trim()
+  const to = (process.env.CONTACT_RECIPIENT_EMAIL || 'marttechioo@gmail.com').trim()
   const sendCustomerAck = process.env.SEND_CUSTOMER_ACK !== 'false'
 
   if (!host || !user || !pass || !to) {

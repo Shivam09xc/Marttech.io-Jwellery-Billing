@@ -38,7 +38,7 @@ export function Section({
   className = '',
 }: SectionProps) {
   const bgClass =
-    surface === 'secondary' ? 'bg-bg-secondary' : 'bg-bg-primary'
+    surface === 'secondary' ? 'bg-bg-secondary/52' : 'bg-bg-primary/42'
   const borderClass = bordered ? 'border-t border-border-subtle' : ''
 
   return (

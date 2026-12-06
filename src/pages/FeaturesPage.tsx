@@ -11,9 +11,10 @@ import {
   WifiOff,
 } from 'lucide-react'
 import { AppMockupPreview } from '@/components/ui/AppMockupPreview'
-import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
+import { PageHero } from '@/components/ui/PageHero'
 import { Container, Section, SectionHeader } from '@/components/ui/Section'
+import { Tilt3DCard } from '@/components/ui/Tilt3DCard'
 import type { ScreenId } from '@/data/screenshots'
 
 interface FeatureChapter {
@@ -127,21 +128,16 @@ const FEATURE_CHAPTERS: FeatureChapter[] = [
 export function FeaturesPage() {
   return (
     <>
-      <Section className="pb-14 sm:pb-16">
-        <Container>
-          <div className="max-w-3xl">
-            <Badge>Software Capabilities</Badge>
-            <h1 className="mt-6 font-display text-4xl font-semibold tracking-tight text-text-primary sm:text-5xl lg:text-6xl lg:leading-[1.06]">
-              Designed for Precision Jewellery Operations.
-            </h1>
-            <p className="mt-6 text-base leading-relaxed text-text-secondary sm:text-lg">
-              Every module in our Jewellery Billing Software is purpose-built by MartTech for
-              jewellery billing accuracy, showroom inventory control, and
-              dependable offline-first performance.
-            </p>
-          </div>
-        </Container>
-      </Section>
+      <PageHero
+        badge="Software Capabilities"
+        title={
+          <>
+            Designed for Precision{' '}
+            <span className="text-gold-foil italic">Jewellery Operations.</span>
+          </>
+        }
+        description="Every module in our Jewellery Billing Software is purpose-built by MartTech for jewellery billing accuracy, showroom inventory control, and dependable offline-first performance."
+      />
 
       {FEATURE_CHAPTERS.map((chapter, idx) => (
         <Section
@@ -181,20 +177,22 @@ export function FeaturesPage() {
               </div>
 
               <div className="lg:sticky lg:top-28 lg:col-span-6">
-                <div className="glass-panel-gold overflow-hidden rounded-sm p-2">
-                  <div className="aspect-[16/9] w-full overflow-hidden rounded-sm bg-[#0B0B0B]">
-                    {chapter.imageSrc ? (
-                      <img
-                        src={chapter.imageSrc}
-                        alt={chapter.imageAlt ?? chapter.title}
-                        className="h-full w-full object-cover object-top"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <AppMockupPreview screenId={chapter.screenId} />
-                    )}
+                <Tilt3DCard intensity={3}>
+                  <div className="glass-panel-gold overflow-hidden rounded-sm p-2">
+                    <div className="aspect-[16/9] w-full overflow-hidden rounded-sm bg-[#0B0B0B]">
+                      {chapter.imageSrc ? (
+                        <img
+                          src={chapter.imageSrc}
+                          alt={chapter.imageAlt ?? chapter.title}
+                          className="h-full w-full object-cover object-top"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <AppMockupPreview screenId={chapter.screenId} />
+                      )}
+                    </div>
                   </div>
-                </div>
+                </Tilt3DCard>
               </div>
             </div>
           </Container>
@@ -213,8 +211,8 @@ export function FeaturesPage() {
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Button to="/download" variant="primary" size="md">
-                View Downloads
+              <Button to="/demo" variant="primary" size="md">
+                Request Demo
               </Button>
               <Button to="/pricing" variant="secondary" size="md">
                 View Licensing

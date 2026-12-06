@@ -69,18 +69,3 @@ export function validateContactPayload(body) {
     },
   }
 }
-
-export function validateDownloadEvent(body) {
-  if (!body || typeof body !== 'object') {
-    return { ok: false, error: 'Invalid payload.' }
-  }
-
-  const platform = body.platform === 'windows' || body.platform === 'linux' ? body.platform : null
-  const version = cleanString(body.version, 32)
-
-  if (!platform || !version) {
-    return { ok: false, error: 'Valid platform (windows | linux) and version are required.' }
-  }
-
-  return { ok: true, data: { platform, version } }
-}

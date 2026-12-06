@@ -1,7 +1,7 @@
 import { Compass, Database, Layers, Shield } from 'lucide-react'
 import { BRAND } from '@/styles/tokens'
-import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
+import { PageHero } from '@/components/ui/PageHero'
 import { Container, Section, SectionHeader } from '@/components/ui/Section'
 
 const PRINCIPLES = [
@@ -34,21 +34,16 @@ const PRINCIPLES = [
 export function AboutPage() {
   return (
     <>
-      <Section className="pb-14 sm:pb-16">
-        <Container>
-          <div className="max-w-3xl">
-            <Badge>About {BRAND.developer}</Badge>
-            <h1 className="mt-6 font-display text-4xl font-semibold tracking-tight text-text-primary sm:text-5xl lg:text-6xl lg:leading-[1.06]">
-              Software Craftsmanship for the Jewellery Trade.
-            </h1>
-            <p className="mt-6 text-base leading-relaxed text-text-secondary sm:text-lg">
-              {BRAND.developer} created {BRAND.name} with a focused purpose: to
-              give jewellery retailers a dependable, refined desktop application
-              that respects both precision accounting and daily counter speed.
-            </p>
-          </div>
-        </Container>
-      </Section>
+      <PageHero
+        badge={`About ${BRAND.developer}`}
+        title={
+          <>
+            Software Craftsmanship for the{' '}
+            <span className="text-gold-foil italic">Jewellery Trade.</span>
+          </>
+        }
+        description={`${BRAND.developer} created ${BRAND.name} with a focused purpose: to give jewellery retailers a dependable, refined desktop application that respects both precision accounting and daily counter speed.`}
+      />
 
       <Section surface="secondary" bordered>
         <Container>

@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import {
   BarChart3,
   CloudUpload,
@@ -10,7 +11,9 @@ import {
   Users,
   WifiOff,
 } from 'lucide-react'
+import { useScrollReveal } from '@/lib/useScrollReveal'
 import { Container, Section, SectionHeader } from '@/components/ui/Section'
+import { Tilt3DCard } from '@/components/ui/Tilt3DCard'
 
 const LEDGER_CAPABILITIES = [
   {
@@ -68,6 +71,9 @@ const CONTINUITY_CAPABILITIES = [
 ] as const
 
 export function FeaturesShowcaseSection() {
+  const showcaseRef = useRef<HTMLDivElement>(null)
+  useScrollReveal(showcaseRef, { stagger: 0.08 })
+
   return (
     <Section id="features" bordered>
       <Container>
@@ -78,8 +84,11 @@ export function FeaturesShowcaseSection() {
         />
 
         {/* Composition 1: Asymmetric Bento Spotlight */}
-        <div className="mt-14 grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="glass-panel-gold flex flex-col justify-between rounded-sm p-7 sm:p-9 lg:col-span-7">
+        <div ref={showcaseRef}>
+          <div className="mt-14 grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div data-reveal className="lg:col-span-7">
+              <Tilt3DCard intensity={2.5} className="h-full">
+                <div className="glass-panel-gold flex h-full flex-col justify-between rounded-sm p-7 sm:p-9">
             <div>
               <div className="flex items-center justify-between gap-4">
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-sm border border-border-gold/50 bg-bg-secondary text-gold-light">
@@ -119,10 +128,12 @@ export function FeaturesShowcaseSection() {
                 </div>
               </div>
             </div>
-          </div>
+                </div>
+              </Tilt3DCard>
+            </div>
 
           <div className="flex flex-col gap-6 lg:col-span-5">
-            <div className="glass-panel flex-1 rounded-sm p-7">
+            <div data-reveal className="glass-panel flex-1 rounded-sm p-7 transition-colors duration-200 hover:border-border-gold/50">
               <div className="flex items-center justify-between">
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-sm border border-border-subtle bg-bg-secondary text-gold-light">
                   <Coins className="h-4 w-4" aria-hidden="true" />
@@ -161,7 +172,7 @@ export function FeaturesShowcaseSection() {
         </div>
 
         {/* Composition 2: Editorial Ledger Rows */}
-        <div className="mt-10 divide-y divide-border-subtle rounded-sm border border-border-subtle bg-bg-secondary">
+        <div data-reveal className="mt-10 divide-y divide-border-subtle rounded-sm border border-border-subtle bg-bg-secondary">
           {LEDGER_CAPABILITIES.map((item) => {
             const Icon = item.icon
             return (
@@ -191,7 +202,7 @@ export function FeaturesShowcaseSection() {
         </div>
 
         {/* Composition 3: System & Continuity Strip */}
-        <div className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-sm border border-border-subtle bg-border-subtle sm:grid-cols-2 lg:grid-cols-4">
+        <div data-reveal className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-sm border border-border-subtle bg-border-subtle sm:grid-cols-2 lg:grid-cols-4">
           {CONTINUITY_CAPABILITIES.map((item) => {
             const Icon = item.icon
             return (
@@ -216,6 +227,7 @@ export function FeaturesShowcaseSection() {
               </div>
             )
           })}
+        </div>
         </div>
       </Container>
     </Section>
